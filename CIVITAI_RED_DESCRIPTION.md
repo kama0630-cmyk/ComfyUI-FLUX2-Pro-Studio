@@ -1,7 +1,6 @@
 # FLUX.2 Klein Pro Studio — 3-Slot ReferenceLatent, SeedVR2 2K & LED Cockpit
 
-> **v1.0.0 Release** — Works on **any FLUX.2 Klein 9B-capable GPU** (**8GB–12GB+ VRAM**; FP8, BF16, and GGUF Q4–Q8 supported). Includes both **`.safetensors` (`FLUX2_Pro_Studio_v1.0.json`)** and **`GGUF` (`FLUX2_Pro_Studio_GGUF_v1.0.json`)** editions on a clean **74-node / 15-group** cockpit with **4 In-Canvas Scrollbooks**, **`properties.models` 1-click auto-download**, and bypassed optional zones so first runs work with **zero errors**.  
-> **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
+> **v1.0.0 Release** — Model-agnostic studio rig supporting **FP8, BF16, and GGUF (Q4–Q8)** FLUX.2 Klein 9B checkpoints. Includes both **`.safetensors` (`FLUX2_Pro_Studio_v1.0.json`)** and **`GGUF` (`FLUX2_Pro_Studio_GGUF_v1.0.json`)** editions on a clean **74-node / 15-group** cockpit with **4 In-Canvas Scrollbooks**, **`properties.models` 1-click auto-download**, and bypassed optional zones so first runs work with **zero errors**.
 
 ![FLUX.2 Klein Pro Studio V1.0](https://raw.githubusercontent.com/kama0630-cmyk/ComfyUI-FLUX2-Pro-Studio/main/assets/banner_flux2_pro_studio.png)
 

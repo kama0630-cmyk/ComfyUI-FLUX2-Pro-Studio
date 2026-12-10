@@ -6,8 +6,7 @@ An integrated, model-agnostic ComfyUI studio rig, **1-Click LED Cockpit UI**, an
 
 Built on a symmetrical **5-Row, 15-Group, 74-Node** studio layout with **4 In-Canvas Markdown Scrollbooks**, **3-Slot Bidirectional `ReferenceLatent` Rail (`R-1..R-3`)** for LoRA-free Face Lock, Outfit Transfer, and Multi-Subject Framing, **built-in `Seed Variance [1-B]`**, **3-Branch Bus Conditioning (`DetailDaemon` isolated from Zones 4-1..4-5)**, **4-Stage Fast Preview & Selective Polish**, and **Unified `SeedVR2 3B INT8` 1.0x Super-Sampling / 2K AI Restoration (`5-1 / 5-2`)** — plus embedded **`properties.models` 1-click auto-download links** so first runs execute with zero errors.
 
-> **Hardware Compatibility:** Runs on **any FLUX.2 Klein 9B-capable GPU** (**8GB–12GB+ VRAM**; FP8, BF16, and GGUF Q4–Q8 supported). Reference slots `R-1..R-3`, Detailers `4-1..4-5`, and SeedVR2 `5-1/5-2` start **bypassed by default** so Stage 1 Pure T2I stays ultra-fast on any card.  
-> **Verification Environment:** Tested and verified on **NVIDIA RTX 3080 Ti (12GB VRAM)**.
+> **Model-Agnostic Rig:** Supports **FP8, BF16, and quantized GGUF (Q4–Q8)** FLUX.2 Klein 9B checkpoints. Reference rails (`R-1..R-3`), Detailers (`4-1..4-5`), and SeedVR2 (`5-1/5-2`) start **bypassed by default** for fast, zero-error first runs.
 
 ## Visual Quick-Start (Zero-Error Setup in 3 Clicks)
 
