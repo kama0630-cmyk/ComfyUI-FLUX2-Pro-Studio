@@ -1,0 +1,18 @@
+[project]
+name = "flux2-pro-studio"
+description = "All-in-one ComfyUI custom nodes and workflows for FLUX.2 Klein 9B: 1-Click LED Cockpit UI, 3-Slot Bidirectional ReferenceLatent (Face Lock & Outfit Transfer), Seed Variance [1-B], DetailDaemon Isolation, 5-part selective SAM detailers, and Unified SeedVR2 3B INT8 1.0x Supersampling / 2K [5-1/5-2]."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/kama0630-cmyk/ComfyUI-FLUX2-Pro-Studio"
+Repository = "https://github.com/kama0630-cmyk/ComfyUI-FLUX2-Pro-Studio"
+Documentation = "https://github.com/kama0630-cmyk/ComfyUI-FLUX2-Pro-Studio#readme"
+Issues = "https://github.com/kama0630-cmyk/ComfyUI-FLUX2-Pro-Studio/issues"
+
+[tool.comfy]
+PublisherId = "kama0630"
+DisplayName = "FLUX.2 Klein Pro Studio (3-Slot ReferenceLatent, SeedVR2 2K & LED Cockpit)"
+Icon = ""
