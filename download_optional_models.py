@@ -42,8 +42,16 @@ MODELS: list[ModelSpec] = [
         key="flux2_vae",
         group="encoders",
         rel_path="vae/flux2-vae.safetensors",
-        url="https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/resolve/main/split_files/vae/flux2-vae.safetensors",
-        description="FLUX.2 AutoEncoder VAE (Zone 1 VAELoader)",
+        url="https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+        description="FLUX.2 AutoEncoder VAE (Zone 1 VAELoader, Apache-2.0)",
+    ),
+    # Group: encoders_4b (Optional FLUX.2 Klein 4B Qwen3-4B Text Encoder, Apache-2.0)
+    ModelSpec(
+        key="qwen_3_4b",
+        group="encoders_4b",
+        rel_path="text_encoders/qwen_3_4b.safetensors",
+        url="https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+        description="FLUX.2 Klein 4B Qwen3-4B text encoder (Zone 1-4b CLIPLoader, type: flux2, Apache-2.0)",
     ),
     # Group: detailers (Zone 4 Optional Selective Detailers)
     ModelSpec(
@@ -107,7 +115,7 @@ MODELS: list[ModelSpec] = [
 ]
 
 SPECIALIZED_DETECTOR_NOTE = (
-    "Note on Zone 4-5 (Optional Intimate & Body Detailer — NSFW):\n"
+    "Note on Zone 4-5 (Optional Intimate & Body Detailer - NSFW):\n"
     "  Zone 4-5 ships bypassed by default so SFW users never experience errors or extra\n"
     "  downloads unless enabled. It is pre-wired with vagina-v4.2.pt (available via\n"
     "  1-click Missing Models or `--group intimate`), and you can swap [4-5a] freely\n"
@@ -197,28 +205,30 @@ def print_catalog(models_dir: pathlib.Path) -> None:
 
 
 def interactive_select(models_dir: pathlib.Path, force: bool) -> int:
-    print("=== FLUX.2 Klein Pro Studio — Optional & Shared Model Downloader ===")
+    print("=== FLUX.2 Klein Pro Studio - Optional & Shared Model Downloader ===")
     print(f"Models directory: {models_dir}\n")
     print("Choose a group to download:")
-    print("  1. encoders   — Shared FLUX.2 Klein Qwen3-8B FP8 text encoder and flux2-vae")
-    print("  2. detailers  — Zone 4-1..4-4 Detailers (SAM ViT-B, Face, Eyeful Eyes, Hands, Feet)")
-    print("  3. seedvr2    — Zone 5-1/5-2 SeedVR2 3B INT8 + EMA VAE")
-    print("  4. all        — Download all 9 core/SFW models above (excludes opt-in intimate)")
-    print("  5. intimate   — Opt-in Zone 4-5 adult anatomy YOLO detector (vagina-v4.2.pt)")
-    print("  6. list       — Show status & URLs only")
+    print("  1. encoders     - Shared FLUX.2 Klein Qwen3-8B FP8 text encoder and flux2-vae")
+    print("  2. encoders_4b  - Optional FLUX.2 Klein 4B Qwen3-4B text encoder (Apache-2.0)")
+    print("  3. detailers    - Zone 4-1..4-4 Detailers (SAM ViT-B, Face, Eyeful Eyes, Hands, Feet)")
+    print("  4. seedvr2      - Zone 5-1/5-2 SeedVR2 3B INT8 + EMA VAE")
+    print("  5. all          - Download all core/SFW models above (excludes opt-in intimate)")
+    print("  6. intimate     - Opt-in Zone 4-5 adult anatomy YOLO detector (vagina-v4.2.pt)")
+    print("  7. list         - Show status & URLs only")
     print("  0. exit\n")
 
-    choice = input("Enter choice [0-6]: ").strip()
+    choice = input("Enter choice [0-7]: ").strip()
     mapping = {
         "1": "encoders",
-        "2": "detailers",
-        "3": "seedvr2",
-        "4": "all",
-        "5": "intimate",
+        "2": "encoders_4b",
+        "3": "detailers",
+        "4": "seedvr2",
+        "5": "all",
+        "6": "intimate",
     }
     if choice == "0" or not choice:
         return 0
-    if choice == "6":
+    if choice == "7":
         print_catalog(models_dir)
         return 0
     if choice not in mapping:
@@ -250,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--group",
-        choices=["encoders", "detailers", "seedvr2", "intimate", "all"],
+        choices=["encoders", "encoders_4b", "detailers", "seedvr2", "intimate", "all"],
         default=None,
         help="Download all models in the specified group ('all' downloads all SFW groups; 'intimate' is explicit opt-in).",
     )

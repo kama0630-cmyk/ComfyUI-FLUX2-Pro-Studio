@@ -19,10 +19,11 @@ LOGGER = logging.getLogger("Flux2ProStudio")
 
 
 class Flux2StudioModeSwitch:
-    """3-Mode Master Switch using lazy evaluation:
-    - 1: T2I -> Empty FLUX.2 latent, Denoise 1.0 (0s skip I2I & Inpaint)
-    - 2: I2I -> Encoded latent from LoadImage, Denoise i2i_denoise (0s skip T2I & Inpaint)
-    - 3: Inpaint -> Inpaint latent from LoadImage + Mask, Denoise 1.0 (0s skip T2I & I2I)
+    """4-Mode Master Switch using lazy evaluation:
+    - 1: T2I -> Empty FLUX.2 latent, Denoise 1.0 (0s skip I2I, Inpaint & Outpaint)
+    - 2: I2I -> Encoded latent from LoadImage, Denoise i2i_denoise (0s skip others)
+    - 3: Inpaint -> Inpaint latent from LoadImage + Mask, Denoise 1.0 (0s skip others)
+    - 4: Outpaint -> Canvas expand latent from Flux2StudioOutpaintPrep, Denoise 1.0 (0s skip others)
     """
 
     @classmethod
@@ -33,6 +34,7 @@ class Flux2StudioModeSwitch:
                     "1: [T2I] New Generation (Empty Canvas)",
                     "2: [I2I] Image Remix (From LoadImage)",
                     "3: [Inpaint] Mask Inpainting (From LoadImage + Mask)",
+                    "4: [Outpaint] Canvas Expand (From LoadImage)",
                 ], {"default": "1: [T2I] New Generation (Empty Canvas)"}),
                 "i2i_denoise": ("FLOAT", {"default": 0.65, "min": 0.05, "max": 1.0, "step": 0.05}),
             },
@@ -40,6 +42,9 @@ class Flux2StudioModeSwitch:
                 "empty_latent": ("LATENT", {"lazy": True}),
                 "i2i_latent": ("LATENT", {"lazy": True}),
                 "inpaint_latent": ("LATENT", {"lazy": True}),
+                "outpaint_latent": ("LATENT", {"lazy": True}),
+                "outpaint_direction": (["Right", "Left", "Top", "Bottom", "All"], {"default": "Right"}),
+                "outpaint_size": (["25%", "50%"], {"default": "50%"}),
             },
         }
 
@@ -48,14 +53,37 @@ class Flux2StudioModeSwitch:
     FUNCTION = "switch"
     CATEGORY = "FLUX.2 Pro Studio"
 
-    def check_lazy_status(self, mode, i2i_denoise, empty_latent=None, i2i_latent=None, inpaint_latent=None):
-        if str(mode).startswith("1:"):
+    def check_lazy_status(
+        self,
+        mode,
+        i2i_denoise,
+        empty_latent=None,
+        i2i_latent=None,
+        inpaint_latent=None,
+        outpaint_latent=None,
+        outpaint_direction="Right",
+        outpaint_size="50%",
+    ):
+        m = str(mode)
+        if m.startswith("1:"):
             return ["empty_latent"]
-        if str(mode).startswith("2:"):
+        if m.startswith("2:"):
             return ["i2i_latent"]
-        return ["inpaint_latent"]
+        if m.startswith("3:"):
+            return ["inpaint_latent"]
+        return ["outpaint_latent"]
 
-    def switch(self, mode, i2i_denoise, empty_latent=None, i2i_latent=None, inpaint_latent=None):
+    def switch(
+        self,
+        mode,
+        i2i_denoise,
+        empty_latent=None,
+        i2i_latent=None,
+        inpaint_latent=None,
+        outpaint_latent=None,
+        outpaint_direction="Right",
+        outpaint_size="50%",
+    ):
         m = str(mode)
         if m.startswith("1:"):
             if empty_latent is None:
@@ -65,9 +93,13 @@ class Flux2StudioModeSwitch:
             if i2i_latent is None:
                 raise ValueError("[FLUX.2 Mode Switch] i2i_latent must be connected.")
             return (i2i_latent, float(i2i_denoise))
-        if inpaint_latent is None:
-            raise ValueError("[FLUX.2 Mode Switch] inpaint_latent must be connected.")
-        return (inpaint_latent, 1.0)
+        if m.startswith("3:"):
+            if inpaint_latent is None:
+                raise ValueError("[FLUX.2 Mode Switch] inpaint_latent must be connected.")
+            return (inpaint_latent, 1.0)
+        if outpaint_latent is None:
+            raise ValueError("[FLUX.2 Mode Switch] outpaint_latent must be connected.")
+        return (outpaint_latent, 1.0)
 
 
 class Flux2StudioResolutionSelector:
@@ -543,3 +575,184 @@ class Flux2StudioOptionalRoute:
         if override_image is not None and not isinstance(override_image, ExecutionBlocker):
             return (override_image,)
         return (base_image,)
+
+
+class Flux2StudioEngineCockpit:
+    """Lazy 3-choice v2.0 cockpit controller:
+    - Model: 9B (default, Non-Commercial) / 4B (fast, Apache-2.0)
+    - Generation Mode: Realistic, 10 steps (default) / Fast, 4 steps
+    - Face Refine: OFF (default) / ON (linked to Zone 4-1 via UI + auto CFG)
+
+    Only the selected model/text-encoder pair is loaded (lazy evaluation).
+    Includes an encoder dimension mismatch guard (Qwen3-8B vs Qwen3-4B) and
+    optional advanced override widgets for custom steps and CFG.
+    """
+
+    MODEL_TIERS = [
+        "9B (Realistic Default - Non-Commercial)",
+        "4B (Fast - Apache-2.0 Commercial)",
+    ]
+    GEN_MODES = [
+        "Realistic, 10 steps",
+        "Fast, 4 steps",
+    ]
+    FACE_REFINE_MODES = [
+        "OFF (Default)",
+        "ON (Zone 4-1 Face Detailer)",
+    ]
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model_tier": (cls.MODEL_TIERS, {"default": cls.MODEL_TIERS[0]}),
+                "generation_mode": (cls.GEN_MODES, {"default": cls.GEN_MODES[0]}),
+                "face_refine": (cls.FACE_REFINE_MODES, {"default": cls.FACE_REFINE_MODES[0]}),
+                "use_custom_sampler": ("BOOLEAN", {"default": False}),
+                "custom_steps": ("INT", {"default": 10, "min": 1, "max": 50, "step": 1}),
+                "custom_cfg": ("FLOAT", {"default": 1.8, "min": 1.0, "max": 10.0, "step": 0.1}),
+            },
+            "optional": {
+                "model_9b": ("MODEL", {"lazy": True}),
+                "clip_9b": ("CLIP", {"lazy": True}),
+                "model_4b": ("MODEL", {"lazy": True}),
+                "clip_4b": ("CLIP", {"lazy": True}),
+            },
+        }
+
+    RETURN_TYPES = ("MODEL", "CLIP", "INT", "FLOAT", "FLOAT")
+    RETURN_NAMES = ("model", "clip", "steps", "cfg", "face_detailer_cfg")
+    FUNCTION = "select"
+    CATEGORY = "FLUX.2 Pro Studio"
+
+    def check_lazy_status(
+        self,
+        model_tier,
+        generation_mode,
+        face_refine,
+        use_custom_sampler=False,
+        custom_steps=10,
+        custom_cfg=1.8,
+        model_9b=None,
+        clip_9b=None,
+        model_4b=None,
+        clip_4b=None,
+    ):
+        needed = []
+        if str(model_tier).startswith("9B"):
+            if model_9b is None:
+                needed.append("model_9b")
+            if clip_9b is None:
+                needed.append("clip_9b")
+        else:
+            if model_4b is None:
+                needed.append("model_4b")
+            if clip_4b is None:
+                needed.append("clip_4b")
+        return needed
+
+    @staticmethod
+    def _detect_model_context_dim(model) -> int | None:
+        try:
+            dm = getattr(getattr(model, "model", None), "diffusion_model", None)
+            if dm is None:
+                return None
+            params = getattr(dm, "params", None)
+            ctx_dim = getattr(params, "context_in_dim", None)
+            if isinstance(ctx_dim, int) and ctx_dim > 0:
+                return ctx_dim
+            txt_in = getattr(dm, "txt_in", None)
+            in_feat = getattr(txt_in, "in_features", None)
+            if isinstance(in_feat, int) and in_feat > 0:
+                return in_feat
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
+    def _detect_clip_hidden_dim(clip) -> int | None:
+        try:
+            csm = getattr(clip, "cond_stage_model", None)
+            if csm is None:
+                return None
+            for attr in ("hidden_size", "dim"):
+                val = getattr(csm, attr, None)
+                if isinstance(val, int) and val > 0:
+                    return val
+            for module in csm.modules():
+                cfg = getattr(module, "config", None)
+                hs = getattr(cfg, "hidden_size", None) if cfg is not None else None
+                if isinstance(hs, int) and hs > 0:
+                    return hs
+                emb = getattr(module, "embed_tokens", None)
+                w = getattr(emb, "weight", None) if emb is not None else None
+                if w is not None and hasattr(w, "shape") and len(w.shape) == 2:
+                    dim = int(w.shape[-1])
+                    if dim in (2560, 4096):
+                        return dim
+        except Exception:
+            pass
+        return None
+
+    @classmethod
+    def _guard_encoder_match(cls, model, clip) -> None:
+        ctx_dim = cls._detect_model_context_dim(model)
+        clip_dim = cls._detect_clip_hidden_dim(clip)
+        if ctx_dim is None or clip_dim is None:
+            return
+        if ctx_dim == 12288 and clip_dim == 2560:
+            raise ValueError(
+                "[FLUX.2 Studio] Encoder mismatch: 9B model requires Qwen3-8B text encoder "
+                "(got Qwen3-4B). Select Qwen3-8B in [1-4] or switch Model to 4B."
+            )
+        if ctx_dim == 7680 and clip_dim == 4096:
+            raise ValueError(
+                "[FLUX.2 Studio] Encoder mismatch: 4B model requires Qwen3-4B text encoder "
+                "(got Qwen3-8B). Select Qwen3-4B in [1-4b] or switch Model to 9B."
+            )
+
+    def select(
+        self,
+        model_tier,
+        generation_mode,
+        face_refine,
+        use_custom_sampler=False,
+        custom_steps=10,
+        custom_cfg=1.8,
+        model_9b=None,
+        clip_9b=None,
+        model_4b=None,
+        clip_4b=None,
+    ):
+        is_9b = str(model_tier).startswith("9B")
+        if is_9b:
+            if model_9b is None or clip_9b is None:
+                raise ValueError(
+                    "[FLUX.2 Studio] 9B model or Qwen3-8B text encoder is missing. "
+                    "Connect [1-1] and [1-4], or switch Model to 4B."
+                )
+            model, clip = model_9b, clip_9b
+        else:
+            if model_4b is None or clip_4b is None:
+                raise ValueError(
+                    "[FLUX.2 Studio] 4B model or Qwen3-4B text encoder is missing. "
+                    "Connect [1-1b] and [1-4b], or switch Model to 9B."
+                )
+            model, clip = model_4b, clip_4b
+
+        self._guard_encoder_match(model, clip)
+
+        if bool(use_custom_sampler):
+            steps = max(1, int(custom_steps))
+            cfg = float(custom_cfg)
+            fd_cfg = 1.0 if steps <= 5 else 1.6
+        elif str(generation_mode).startswith("Fast"):
+            steps = 4
+            cfg = 1.0
+            fd_cfg = 1.0
+        else:
+            steps = 10
+            cfg = 1.8
+            fd_cfg = 1.6
+
+        return (model, clip, steps, cfg, fd_cfg)
