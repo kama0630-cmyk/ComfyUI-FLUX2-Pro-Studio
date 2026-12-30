@@ -66,9 +66,9 @@ You need the shared VAE and **either** the 9B set or the 4B set.
 
 ## License
 
-The workflows and custom nodes are [MIT](LICENSE). No model weights are included, and each download follows its own license.
+The workflows and custom nodes are [MIT](LICENSE). No model weights are included, and each download follows its own license. Full component licenses and upstream provenance are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- **FLUX.2 Klein 9B** and files based on it use the [FLUX Non-Commercial License](https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-kv/blob/main/LICENSE). Read it before any commercial use.
+- **FLUX.2 Klein 9B** and files based on it use the [FLUX Non-Commercial License](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/blob/main/LICENSE.md). Read it before any commercial use.
 - **FLUX.2 Klein 4B** is Apache-2.0.
 
 This is an independent project and is not endorsed by Black Forest Labs.
