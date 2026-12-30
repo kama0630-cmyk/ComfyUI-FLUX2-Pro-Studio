@@ -18,7 +18,7 @@ Image references, inpainting, LoRAs, and 2K output are still here. The v1.0 work
 
 ## Install
 
-1. Search for `FLUX.2 Klein Pro Studio` in ComfyUI-Manager, or run `comfy node install flux2-pro-studio`.
+1. Search for `FLUX.2 Klein Pro Studio` in ComfyUI-Manager, or install from [Comfy Registry](https://registry.comfy.org/nodes/flux2-pro-studio) (`comfy node install flux2-pro-studio`).
 2. Drop [`FLUX2_Pro_Studio_v2.0.json`](workflows/FLUX2_Pro_Studio_v2.0.json) onto ComfyUI and click **Install Missing Custom Nodes**.
 3. Download one model set below, then restart ComfyUI.
 
@@ -62,7 +62,7 @@ You need the shared VAE and **either** the 9B set or the 4B set.
 3. Run with `[2-6]` on `1. Fast Preview`.
 4. Switch to `2. Instant Save` to keep the image as it is, or `3. Polish & Save` to refine it first.
 
-**[Read the full guide](https://dev.to/kama0630cmyk/flux2-klein-pro-studio-v20-guide-today-youre-the-director-4f58)** for tips and troubleshooting.
+**[Read the full guide](https://dev.to/kama0630cmyk/flux2-klein-pro-studio-v20-guide-today-youre-the-director-4f58)** ([Civitai](https://civitai.com/articles/42745) · [Zenn (JA)](https://zenn.dev/kamaprostudio/articles/flux2-klein-pro-studio-v2-guide)) for tips and troubleshooting.
 
 ## License
 
@@ -84,4 +84,4 @@ This FLUX Model is licensed by Black Forest Labs Inc. under the FLUX Non-Commerc
 
 Black Forest Labs, Botoni, ByteDance Seed, Qwen Team, Comfy-Org, rgthree, kijai, ltdrdata, Bingsu, Meta, fal, and gilfoyle0813.
 
-**Kama Pro Studio:** [Gallery](https://kama0630-cmyk.github.io/) · [X](https://x.com/kamaprostudio) · [Instagram](https://www.instagram.com/kamaprostudio) · [Pinterest](https://www.pinterest.com/kamaprostudio)
+**Kama Pro Studio:** [Civitai](https://civitai.com/models/3079410) · [Comfy Registry](https://registry.comfy.org/nodes/flux2-pro-studio) · [Gallery](https://kama0630-cmyk.github.io/) · [X](https://x.com/kamaprostudio) · [Instagram](https://www.instagram.com/kamaprostudio) · [Pinterest](https://www.pinterest.com/kamaprostudio)
