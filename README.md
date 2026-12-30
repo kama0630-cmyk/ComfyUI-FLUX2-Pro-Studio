@@ -62,7 +62,7 @@ You need the shared VAE and **either** the 9B set or the 4B set.
 3. Run with `[2-6]` on `1. Fast Preview`.
 4. Switch to `2. Instant Save` to keep the image as it is, or `3. Polish & Save` to refine it first.
 
-**[Read the full guide]([GUIDE_URL])** for tips and troubleshooting.
+**[Read the full guide](https://dev.to/kama0630cmyk/flux2-klein-pro-studio-v20-guide-today-youre-the-director-4f58)** for tips and troubleshooting.
 
 ## License
 
